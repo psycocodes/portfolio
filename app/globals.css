@@ -188,6 +188,12 @@ body {
 }
 
 
+/* Intro already seen this session (set by inline script in layout) */
+html[data-intro-seen] #intro {
+  background: #000;
+  color: transparent;
+}
+
 #game-container {
   background-color: #000000;
   transition: none !important;

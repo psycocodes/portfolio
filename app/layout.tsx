@@ -42,10 +42,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body
         className={`${geistSans.variable} ${inter.variable} ${Caleb.variable} ${playfair.variable} h-screen bg-neutral-950 text-neutral-200`}
       >
+        {/* Runs before first paint so a reload doesn't flash the intro that will be skipped. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "try{if(sessionStorage.getItem('introSeen'))document.documentElement.dataset.introSeen='1'}catch(e){}",
+          }}
+        />
         {children}
       </body>
     </html>

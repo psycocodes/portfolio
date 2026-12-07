@@ -26,7 +26,7 @@ const IntroAnimation = ({ onComplete }: { onComplete: () => void }) => {
   }, [onComplete]);
 
   return (
-    <div className="relative flex items-center justify-center bg-white text-black h-dvh w-screen overflow-hidden">
+    <div id="intro" className="relative flex items-center justify-center bg-white text-black h-dvh w-screen overflow-hidden">
       <div className="text-6xl md:text-[5rem]">Hiya.</div>
       <div
         ref={circleRef}
