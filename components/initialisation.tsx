@@ -29,61 +29,50 @@ const InitialisationAnimation = ({
       .filter((ref, i) => ref.current && i > 0 && i < lineCount)
       .map((ref) => ref.current);
 
-    // Initialisation
-    gsap.set(lineElements, {
-      height: 0,
-      top: 0,
-      position: "relative",
-    });
+    // Initialisation: scaleY is compositor-only, unlike animating height
+    gsap.set(lineElements, { scaleY: 0, transformOrigin: "top" });
 
-    // Animation
     const t2 = gsap.timeline({ onComplete: onComplete });
-    const lineAnimationDuration = 1; // Duration of each line animation
-
-    const startOffset = 0.2 * lineAnimationDuration;
-
-    lineElements.forEach((line, index) => {
-      const position = index * startOffset;
-      t2.to(
-        line,
-        {
-          height: "100vh",
-          duration: lineAnimationDuration,
-        },
-        position
-      );
+    t2.to(lineElements, {
+      scaleY: 1,
+      duration: 0.6,
+      stagger: 0.1,
+      ease: "power2.out",
     });
 
     t2.fromTo(
       mainTextRef.current,
       { opacity: 0 },
-      { opacity: 1, duration: 0.5, ease: "power2.out" }
+      { opacity: 1, duration: 0.4, ease: "power2.out" },
+      "-=0.3"
     );
 
     t2.fromTo(
       scrollTextRef.current,
       { opacity: 0, scale: 0.9 },
-      { opacity: 1, scale: 1, duration: 0.5, ease: "power2.out" },
+      { opacity: 1, scale: 1, duration: 0.4, ease: "power2.out" },
       "<"
     );
-    t2.to(starRef.current, {
+
+    // Infinite loops live outside the timeline so it can complete
+    const spin = gsap.to(starRef.current, {
       rotation: 360,
       duration: 20,
       repeat: -1,
-      ease: "linear",
+      ease: "none",
     });
-    // Step 2: Subtle bop effect (slight vertical movement)
-    t2.to(scrollTextRef.current, {
-      y: -5, // Move up slightly
-      repeat: -1, // Infinite loop
-      yoyo: true, // Reverse on each iteration
+    const bob = gsap.to(scrollTextRef.current, {
+      y: -5,
+      repeat: -1,
+      yoyo: true,
       duration: 0.6,
       ease: "sine.inOut",
     });
 
     return () => {
-      // Clean up Animation
       t2.kill();
+      spin.kill();
+      bob.kill();
     };
   }, [linesRef, onComplete]);
 
@@ -104,7 +93,7 @@ const InitialisationAnimation = ({
           display: "grid",
           gridTemplateColumns: `repeat(${lineCount}, minmax(0, 1fr))`,
         }}
-        className="h-screen w-full bg-black overflow-hidden absolute top-0 z-0"
+        className="h-dvh w-full bg-black overflow-hidden absolute top-0 z-0"
       >
         {[...Array(lineCount)].map((_, i) => {
           if (i > 0 && i < lineCount) {
@@ -112,7 +101,7 @@ const InitialisationAnimation = ({
               <div key={i} className="relative">
                 <div
                   ref={linesRef[i]}
-                  className="border-l border-white/20 h-full absolute left-0"
+                  className="border-l border-white/20 h-full absolute left-0 will-change-transform"
                 />
               </div>
             );
@@ -126,7 +115,7 @@ const InitialisationAnimation = ({
       {/* Home Main Content */}
       <motion.div
         ref={mainTextRef}
-        className="h-full relative  bg-tranparent text-white text-[6rem] z-20 pointer-events-none top-1/2 -translate-y-1/2 font-light font-serif left-1/2 -translate-x-1/2 w-full flex justify-center flex-col items-center"
+        className="h-full relative  bg-tranparent text-white text-5xl sm:text-7xl md:text-[6rem] text-center leading-tight px-6 z-20 pointer-events-none top-1/2 -translate-y-1/2 font-light font-serif left-1/2 -translate-x-1/2 w-full flex justify-center flex-col items-center"
       >
         <div ref={starRef} className="absolute -z-50 overflow-hidden">
           <Image
@@ -134,13 +123,13 @@ const InitialisationAnimation = ({
             alt=""
             width={400}
             height={400}
-            className="aspect-square p-0 m-0 rotate-10"
+            className="aspect-square p-0 m-0 rotate-10 w-56 md:w-[400px]"
           />
         </div>
         The Developer who Designs{" "}
       </motion.div>
-      <motion.div className="fixed bottom-[7vh] left-1/2 -translate-x-1/2 mix-blend-difference">
-        <motion.div ref={scrollTextRef} className="text-xl font-mono flex">
+      <motion.div className="fixed bottom-[7vh] left-1/2 -translate-x-1/2 mix-blend-difference whitespace-nowrap">
+        <motion.div ref={scrollTextRef} className="text-base md:text-xl font-mono flex items-center">
           {"< Scroll Down"}
           <Image
             src="/images/scrolldown.png"
@@ -153,27 +142,28 @@ const InitialisationAnimation = ({
         </motion.div>
       </motion.div>
       {/* About Me */}
-      <motion.div className="h-full w-full bg-white text-black px-5 py-2 flex flex-col items-center">
+      <motion.div className="md:min-h-full w-full bg-white text-black px-5 py-10 md:py-2 flex flex-col items-center">
         <div
-          className="text-[7rem] font-sans flex items-center h-fit"
+          className="text-5xl md:text-[7rem] font-sans flex items-center h-fit mb-8 md:mb-0"
           id="about"
         >
           About Me{" "}
-          <div className="border rounded-full h-[7rem] w-[7rem] items-center flex justify-center ml-2">
+          <div className="border rounded-full h-12 w-12 md:h-[7rem] md:w-[7rem] items-center flex justify-center ml-2">
             <MoveUpRight className="h-[80%] w-[80%]" />
           </div>
         </div>
-        <div className="flex mx-40 gap-10 h-fit w-[70%] items-center">
-          <div className="h-[50vh] aspect-square relative">
+        <div className="flex flex-col lg:flex-row lg:mx-40 gap-8 lg:gap-10 h-fit w-full lg:w-[70%] items-center">
+          <div className="w-56 md:w-72 lg:w-auto lg:h-[50vh] aspect-square relative shrink-0">
             <Image
-              src="/images/pfp-informal.jpg"
-              alt=""
+              src="/images/pfp-x.jpg"
+              alt="Mohikshit Ghorai"
+              sizes="(min-width: 1024px) 50vh, 18rem"
               className="z-10 rounded-full hover:rotate-z-[10deg] hover:rotate-y-[10deg] transition-transform duration-300 ease-in-out"
               fill
               style={{ objectFit: "cover" }}
             />
           </div>
-          <div className="text-[2.2rem] font-light font-sans">
+          <div className="text-2xl md:text-[2.2rem] font-light font-sans text-center lg:text-left max-w-2xl">
             <p>
               <span className="text-lime-500">Hi</span>, I&apos;m{" "}
                 <span
@@ -185,7 +175,7 @@ const InitialisationAnimation = ({
                   Mohikshit Ghorai
                 </span>
             </p>
-            <p className="text-[1.5rem] leading-[2.5rem] mt-2">
+            <p className="text-lg leading-relaxed md:text-[1.5rem] md:leading-[2.5rem] mt-2">
               A passionate developer with a flair for design. I love creating
               intuitive and engaging digital experiences that blend
               functionality with aesthetics.

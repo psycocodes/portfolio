@@ -54,7 +54,7 @@ export class AudioManager {
   }
 
   preloadAudio(): void {
-    this.scene.load.audio("background_music", "audio/background.mp3");
+    // background_music (12MB) is loaded lazily in initializeAudio so it doesn't block the loader.
     this.scene.load.audio("teleport_sound", "audio/teleport.wav");
     this.scene.load.audio("walking_sound", "audio/walk.wav");
   }
@@ -66,12 +66,22 @@ export class AudioManager {
 
     setTimeout(() => {
       try {
-        const bgMusicCache = this.scene.cache.audio.get("background_music");
-        if (bgMusicCache) {
+        const addBackgroundMusic = () => {
           this.backgroundMusic = this.scene.sound.add("background_music", {
             volume: this.musicVolume,
             loop: true,
           });
+        };
+        if (this.scene.cache.audio.get("background_music")) {
+          addBackgroundMusic();
+        } else {
+          this.scene.load.audio("background_music", "audio/background.mp3");
+          this.scene.load.once("filecomplete-audio-background_music", () => {
+            addBackgroundMusic();
+            // User already interacted while it was downloading: start now.
+            if (globalAudioState.audioContextResumed) this.startBackgroundMusic();
+          });
+          this.scene.load.start();
         }
 
         const teleportCache = this.scene.cache.audio.get("teleport_sound");

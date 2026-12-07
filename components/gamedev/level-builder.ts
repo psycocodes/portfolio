@@ -1,5 +1,6 @@
 import { Scene, GameObjects } from "phaser";
 import { Portal, PortalManager } from "./portal-manager";
+import { SOCIAL_LINKS } from "@/utils/gamedevData";
 
 export interface TypewriterTrigger {
   x: number;
@@ -208,32 +209,10 @@ export class LevelBuilder {
       .setDepth(3);
 
 
-    const socialLinks = [
-      {
-        name: "LinkedIn",
-        url: "https://www.linkedin.com/in/mohikshitghorai/",
-        x: socialStartX,
-        icon: "linkedin_icon",
-      },
-      {
-        name: "GitHub",
-        url: "https://github.com/psycocodes",
-        x: socialStartX + socialSpacing,
-        icon: "github_icon",
-      },
-      {
-        name: "Itch.io",
-        url: "https://psycocodes.itch.io/",
-        x: socialStartX + socialSpacing * 2,
-        icon: "itch_icon",
-      },
-      {
-        name: "Twitter",
-        url: "https://twitter.com/mohikshitghorai",
-        x: socialStartX + socialSpacing * 3,
-        icon: "twitter_icon",
-      },
-    ];
+    const socialLinks = SOCIAL_LINKS.map((social, i) => ({
+      ...social,
+      x: socialStartX + socialSpacing * i,
+    }));
 
     socialLinks.forEach((social, index) => {
 
@@ -263,12 +242,6 @@ export class LevelBuilder {
         .image(social.x, iconBaseY, social.icon)
         .setDisplaySize(64, 64)
         .setDepth(2);
-
-
-      if (social.icon === "vercel") {
-        socialIcon.setTint(0x888888);
-      }
-
 
       this.scene.tweens.add({
         targets: socialIcon,

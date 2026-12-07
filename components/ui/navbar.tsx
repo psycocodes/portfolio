@@ -14,8 +14,8 @@ const Navbar = () => {
 
 
   return (
-    <div className="fixed left-0 top-0 w-full flex mix-blend-difference bg-transparent text-l font-extralight py-2 px-5">
-        <Link href="/" className="w-[40vw] text-white font-regular">
+    <div className="fixed left-0 top-0 w-full flex items-center gap-6 md:gap-0 mix-blend-difference bg-transparent text-xs sm:text-sm md:text-base font-extralight py-3 md:py-2 px-4 md:px-5 z-50">
+        <Link href="/" className="shrink-0 md:w-[40vw] text-white font-regular">
         <div className="expanding-initials">
             <span>M</span><span>OHIKSHIT</span>
             <span>G</span><span>HORAI</span>

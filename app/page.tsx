@@ -5,6 +5,9 @@ import WorkComponent from "@/components/work";
 import { useState } from "react";
 import Link from "next/link";
 
+// Stable identity: a new callback each render would restart the hero timeline
+const noop = () => {};
+
 export default function Home() {
   const [animationCounter, setAnimationCounter] = useState(1);
   return (
@@ -14,7 +17,7 @@ export default function Home() {
       )}
       {animationCounter == 2 && (
         <>
-          <InitialisationAnimation onComplete={() => {setAnimationCounter(3)}} />
+          <InitialisationAnimation onComplete={noop} />
           <WorkComponent/>
         </>
       )}

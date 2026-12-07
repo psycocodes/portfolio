@@ -1,10 +1,9 @@
 "use client";
 import { useEffect, useRef, useState, useCallback } from "react";
-import { Game, AUTO, Renderer, Scale, Types, WEBGL } from "phaser";
+import { Game, AUTO, Scale, Types } from "phaser";
 import GameDevLoader from "./gamedev-loader";
 import { loadGameDevContent } from "@/utils/gamedevData";
 import { GameScene, setGameData, GAME_CONFIG } from "./gamescene";
-import { CRTPostFXPipeline } from "./crt-pipeline";
 
 export default function PhaserGame({ showCRTEffect = true }) {
   const gameRef = useRef<Game | null>(null);
@@ -12,13 +11,14 @@ export default function PhaserGame({ showCRTEffect = true }) {
   const [showLoader, setShowLoader] = useState(true);
   const [isLoaded, setIsLoaded] = useState(false);
 
-  const initializeGame = useCallback(async () => {
+  const initializeGame = useCallback(async (isCancelled: () => boolean) => {
     try {
       const { data, imageSources } = await loadGameDevContent();
+      // Unmounted while fetching (e.g. StrictMode double-mount): don't spawn a second game.
+      if (isCancelled()) return;
 
       setGameData(data, imageSources);
-
-      await new Promise((resolve) => setTimeout(resolve, 500));
+      GAME_CONFIG.CRT_EFFECT = showCRTEffect;
 
       const config: Types.Core.GameConfig = {
         type: AUTO,
@@ -42,27 +42,18 @@ export default function PhaserGame({ showCRTEffect = true }) {
       };
 
       gameRef.current = new Game(config);
-
-      if (showCRTEffect && gameRef.current.renderer.type === WEBGL) {
-        try {
-          (
-            gameRef.current.renderer as Renderer.WebGL.WebGLRenderer
-          ).pipelines.addPostPipeline("CRTPostFXPipeline", CRTPostFXPipeline);
-        } catch (error) {
-          console.warn("Failed to add CRT pipeline:", error);
-        }
-      }
-
-      setIsLoaded(true);
+      // Hide the loader only once preload + create are done, so nothing pops in.
+      gameRef.current.events.once("scene-ready", () => setIsLoaded(true));
     } catch (error) {
       console.error("Error during game initialization:", error);
     }
   }, [showCRTEffect]);
 
   useEffect(() => {
-    if (gameRef.current) return;
-    initializeGame();
+    let cancelled = false;
+    initializeGame(() => cancelled);
     return () => {
+      cancelled = true;
       if (gameRef.current) {
         gameRef.current.destroy(true);
         gameRef.current = null;

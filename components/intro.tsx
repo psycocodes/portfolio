@@ -1,59 +1,36 @@
 "use client";
-import { motion } from "framer-motion";
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
 
 const IntroAnimation = ({ onComplete }: { onComplete: () => void }) => {
-  // Config
-  const fontSize = 5; //rem
-  const content = "Hiya.";
-
-  const textRef = useRef<HTMLDivElement>(null);
   const circleRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
-    if (!textRef.current || !circleRef.current) return; // Check for elements
+    const circle = circleRef.current;
+    if (!circle) return;
 
-    const t1 = gsap.timeline({ onComplete: onComplete });
+    // Scale-only (GPU-composited) growth; the target covers the viewport diagonal on any aspect ratio.
+    const cover = Math.hypot(window.innerWidth, window.innerHeight) / circle.offsetWidth + 0.2;
 
-    t1.to({}, { duration: 0.8 }) // Pause Animation
-      .to(circleRef.current, {
-        // Explosion Phase 1
-        duration: 1.2,
-        width: `${fontSize * 2.4}rem`,
-        height: `${fontSize * 2.4}rem`,
-        ease: "expo.out",
-      })
-      .to(circleRef.current, {
-        // Explosion Phase 2
-        duration: 0.8,
-        width: "200vw",
-        height: "200vw",
-        borderRadius: "0%",
-        opacity: 1,
-        ease: "power3.inOut",
-      })
-      .to(textRef.current, {
-        // Delete Text
-        opacity: 0,
-      });
+    gsap.set(circle, { xPercent: -50, yPercent: -50, scale: 0, visibility: "visible" });
+    const tl = gsap.timeline({ onComplete });
+    tl.to(circle, { scale: 1, duration: 0.6, ease: "expo.out", delay: 0.4 }).to(circle, {
+      scale: cover,
+      duration: 0.5,
+      ease: "power3.in",
+    });
+
     return () => {
-      t1.kill(); // Clean up Animation
+      tl.kill();
     };
   }, [onComplete]);
 
   return (
-    <div className="relative flex items-center justify-center bg-white text-black h-screen w-screen overflow-hidden">
-      <motion.div
-        ref={textRef}
-        style={{ fontSize: `${fontSize}rem` }}
-        initial={{ opacity: 1 }}
-      >
-        {content}
-      </motion.div>
-      <motion.div
+    <div className="relative flex items-center justify-center bg-white text-black h-dvh w-screen overflow-hidden">
+      <div className="text-6xl md:text-[5rem]">Hiya.</div>
+      <div
         ref={circleRef}
-        initial={{ opacity: 1 }}
-        className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-black rounded-full"
+        className="fixed top-1/2 left-1/2 w-48 h-48 invisible bg-black rounded-full will-change-transform"
       />
     </div>
   );

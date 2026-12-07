@@ -20,7 +20,7 @@ const WorkComponent = () => {
         id="work"
         className="relative -z-20 flex items-center justify-center"
       >
-        <div className="absolute top-0 right-0 pt-20 pr-20 bg-white h-auto w-full">
+        <div className="absolute top-0 right-0 pt-10 pr-4 md:pt-20 md:pr-20 bg-white h-auto w-full overflow-x-hidden">
           {workData.map((work, idx) => {
             // Make Game Development clickable and link to gamedev page
             if (work === "Game Development") {

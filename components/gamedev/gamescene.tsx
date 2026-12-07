@@ -1,20 +1,15 @@
-"use client";
-import { useEffect, useRef, useState } from "react";
 import {
   Scene,
-  Game,
   Physics,
   Input,
   Types,
   GameObjects,
   Renderer,
   Animations,
-  Scale,
   Math as PhaserMath,
-  AUTO,
 } from "phaser";
 import WebFont from "webfontloader";
-import { loadGameDevContent, GameDevData } from "@/utils/gamedevData";
+import { GameDevData } from "@/utils/gamedevData";
 import { CRTPostFXPipeline } from "./crt-pipeline";
 import { PortalManager } from "./portal-manager";
 import { AnimationManager } from "./animation-manager";
@@ -216,6 +211,9 @@ export class GameScene extends Scene {
     this.setupPhysics();
 
     this.events.on("portal-teleport", this.teleportPlayer, this);
+
+    // Tells the React loader that assets are in and the first frame is ready.
+    this.game.events.emit("scene-ready");
   }
 
   private createColoredRectangle(
@@ -232,36 +230,34 @@ export class GameScene extends Scene {
       .destroy();
   }
 
+  // One repeating sprite per layer and a single static body, instead of a
+  // physics sprite per 64px tile (~1000+ bodies on a wide world).
   private createGround() {
     this.platforms.clear(true, true);
 
-    const groundLevelY = GAME_CONFIG.GROUND_HEIGHT;
+    const tile = GAME_CONFIG.TILE_SIZE;
+    const surfaceY = GAME_CONFIG.GROUND_HEIGHT - tile / 2;
     const worldWidth = GAME_CONFIG.WORLD_WIDTH;
-    const worldHeight =
-      typeof this.scale.height === "number"
-        ? this.scale.height
-        : GAME_CONFIG.WORLD_HEIGHT;
+    // Taller than any viewport so resizing never exposes the void below.
+    const dirtHeight = Math.max(this.scale.height, GAME_CONFIG.WORLD_HEIGHT) * 2;
 
-    for (let x = 0; x < worldWidth; x += GAME_CONFIG.TILE_SIZE) {
-      this.platforms
-        .create(x + GAME_CONFIG.TILE_SIZE / 2, groundLevelY, "grass_top")
-        .setOrigin(0.5)
-        .setDisplaySize(GAME_CONFIG.TILE_SIZE, GAME_CONFIG.TILE_SIZE);
+    const tileScale = (key: string) => {
+      const src = this.textures.get(key).getSourceImage();
+      return [tile / src.width, tile / src.height] as const;
+    };
 
-      const dirtTilesNeeded =
-        Math.ceil((worldHeight - groundLevelY) / GAME_CONFIG.TILE_SIZE) + 1;
+    const grass = this.add
+      .tileSprite(0, surfaceY, worldWidth, tile, "grass_top")
+      .setOrigin(0, 0)
+      .setTileScale(...tileScale("grass_top"));
 
-      for (let y = 0; y < dirtTilesNeeded; y++) {
-        this.platforms
-          .create(
-            x + GAME_CONFIG.TILE_SIZE / 2,
-            groundLevelY + (y + 1) * GAME_CONFIG.TILE_SIZE,
-            "dirt_fill"
-          )
-          .setOrigin(0.5)
-          .setDisplaySize(GAME_CONFIG.TILE_SIZE, GAME_CONFIG.TILE_SIZE);
-      }
-    }
+    // 2px overlap: the zoomed camera can round the two strips apart into a visible seam.
+    this.add
+      .tileSprite(0, surfaceY + tile - 2, worldWidth, dirtHeight, "dirt_fill")
+      .setOrigin(0, 0)
+      .setTileScale(...tileScale("dirt_fill"));
+
+    this.platforms.add(grass);
   }
 
   private createLevel(_startingScreenX: number, _startingPortalX: number) {
@@ -658,221 +654,4 @@ export class GameScene extends Scene {
 
     this.cameras.main.pan(targetX, safeY, 1000, "Power2");
   }
-}
-
-export default function PhaserGame() {
-  const gameRef = useRef<Game | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [loadingProgress, setLoadingProgress] = useState(0);
-  const [loadingStatus, setLoadingStatus] = useState("Initializing...");
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (gameRef.current) return; // Prevent multiple instances
-
-    const initializeGame = async () => {
-      try {
-        setLoadingStatus("Fetching game data...");
-        setLoadingProgress(20);
-
-        const { data, imageSources } = await loadGameDevContent();
-
-        setLoadingStatus("Processing game content...");
-        setLoadingProgress(60);
-
-        levelData = data;
-        loadedImageSources = imageSources;
-
-        const updatedConfig = getGameConfig();
-        Object.assign(GAME_CONFIG, updatedConfig);
-
-        setLoadingStatus("Initializing game engine...");
-        setLoadingProgress(80);
-
-        await new Promise((resolve) => setTimeout(resolve, 500));
-
-        setLoadingStatus("Starting game...");
-        setLoadingProgress(100);
-
-        const config: Types.Core.GameConfig = {
-          type: AUTO,
-          physics: {
-            default: "arcade",
-            arcade: {
-              gravity: { x: 0, y: GAME_CONFIG.GRAVITY },
-              debug: false,
-            },
-          },
-          scene: GameScene,
-          backgroundColor: "#000000",
-          scale: {
-            mode: Scale.RESIZE,
-            autoCenter: Scale.CENTER_BOTH,
-            width: GAME_CONFIG.WORLD_WIDTH,
-            height: GAME_CONFIG.WORLD_HEIGHT,
-            parent: "game-container",
-            resizeInterval: 16,
-          },
-        };
-
-        gameRef.current = new Game(config);
-
-        setTimeout(() => {
-          setIsLoading(false);
-        }, 1000);
-      } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Failed to load game data"
-        );
-        setIsLoading(false);
-      }
-    };
-
-    initializeGame();
-
-    return () => {
-      if (gameRef.current) {
-        gameRef.current.destroy(true);
-        gameRef.current = null;
-      }
-    };
-  }, []);
-
-  if (error) {
-    return (
-      <div
-        style={{
-          width: "100vw",
-          height: "100vh",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: "#000",
-          color: "#fff",
-          fontFamily: "monospace",
-          fontSize: "18px",
-          textAlign: "center",
-          padding: "20px",
-        }}
-      >
-        <div>
-          <h2 style={{ color: "#ff6b6b", marginBottom: "20px" }}>
-            ⚠️ Error Loading Game
-          </h2>
-          <p>{error}</p>
-          <button
-            onClick={() => window.location.reload()}
-            style={{
-              marginTop: "20px",
-              padding: "10px 20px",
-              backgroundColor: "#444",
-              color: "#fff",
-              border: "1px solid #666",
-              borderRadius: "4px",
-              cursor: "pointer",
-              fontFamily: "monospace",
-            }}
-          >
-            Retry
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <>
-      {isLoading && (
-        <div
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            width: "100vw",
-            height: "100vh",
-            backgroundColor: "#000",
-            color: "#fff",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            zIndex: 9999,
-            fontFamily: "monospace",
-          }}
-        >
-          <div
-            style={{ textAlign: "center", maxWidth: "400px", padding: "20px" }}
-          >
-            <h2
-              style={{
-                marginBottom: "30px",
-                fontSize: "24px",
-                color: "#00ff00",
-                textShadow: "0 0 10px #00ff00",
-              }}
-            >
-              🎮 Loading GameDev Portfolio
-            </h2>
-
-            <div
-              style={{
-                width: "100%",
-                height: "20px",
-                backgroundColor: "#333",
-                borderRadius: "10px",
-                overflow: "hidden",
-                marginBottom: "20px",
-                border: "1px solid #555",
-              }}
-            >
-              <div
-                style={{
-                  width: `${loadingProgress}%`,
-                  height: "100%",
-                  backgroundColor: "#00ff00",
-                  transition: "width 0.3s ease",
-                  boxShadow: "0 0 10px #00ff00",
-                }}
-              />
-            </div>
-
-            <p
-              style={{
-                fontSize: "16px",
-                color: "#ccc",
-                marginBottom: "10px",
-              }}
-            >
-              {loadingStatus}
-            </p>
-
-            <p
-              style={{
-                fontSize: "14px",
-                color: "#888",
-              }}
-            >
-              {loadingProgress}% Complete
-            </p>
-          </div>
-        </div>
-      )}
-
-      <div
-        id="game-container"
-        style={{
-          width: "100vw",
-          height: "100vh",
-          overflow: "hidden",
-          margin: 0,
-          padding: 0,
-          position: "fixed",
-          top: 0,
-          left: 0,
-          opacity: isLoading ? 0 : 1,
-          transition: "opacity 0.5s ease",
-        }}
-      />
-    </>
-  );
 }

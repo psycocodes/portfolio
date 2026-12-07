@@ -10,18 +10,18 @@ const WorkTextUI = ({
   return (
     <div className="perspective-[800px] group">
       <div
-        className={`transform rotate-y-[-25deg] rotate-z-[-2deg] -translate-y-[10px] group-hover:transform-none transition-transform 
-                scale-110 group-hover:scale-100 transition-scale
-                text-black group-hover:text-transparent transition-color
+        className={`md:rotate-y-[-25deg] md:rotate-z-[-2deg] md:-translate-y-[10px] group-hover:transform-none
+                md:scale-110 group-hover:scale-100
+                text-black group-hover:text-transparent
                 group-hover:translate-y-0
+                transition-[transform,translate,scale,color] duration-300 ease-out will-change-transform
                 origin-right 
                 ${
                   isClickable
                     ? "pointer-events-auto cursor-pointer"
                     : "pointer-events-none"
                 }
-                duration-500 ease-in-out 
-                font-cantry text-[10vh] max-text-[10vh] uppercase font-bold text-right
+                font-cantry text-[6vw] md:text-[min(10vh,6vw)] whitespace-nowrap uppercase font-bold text-right
                `}
         style={{
           WebkitTextStroke: "2px rgba(0, 0, 0, 0.5)",

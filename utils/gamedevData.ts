@@ -28,6 +28,13 @@ export interface LoadedImageData {
   loaded: boolean;
 }
 
+export const SOCIAL_LINKS = [
+  { name: "LinkedIn", url: "https://www.linkedin.com/in/mohikshitghorai/", icon: "linkedin_icon" },
+  { name: "GitHub", url: "https://github.com/psycocodes", icon: "github_icon" },
+  { name: "Itch.io", url: "https://psycocodes.itch.io/", icon: "itch_icon" },
+  { name: "Twitter", url: "https://twitter.com/mohikshitghorai", icon: "twitter_icon" },
+] as const;
+
 // Primary data source (GitHub repo)
 const GITHUB_DATA_URL =
   "https://raw.githubusercontent.com/psycocodes/portfolio-data/main/gamedev/data.json";

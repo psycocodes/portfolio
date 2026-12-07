@@ -47,6 +47,8 @@
   --font-mono: var(--font-caleb);
   --font-serif: var(--font-playfair);
   --font-cantry: 'Cantry', sans-serif;
+  --font-retro: 'RetroSpaceInv', monospace;
+  --font-byte: 'ByteBounce', monospace;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -96,21 +98,22 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+/* transform-based so the sweep stays on the compositor */
 @keyframes lineAppear {
   from {
-    left: -100%;
+    transform: translateX(-101%);
   }
   to {
-    left: 0%;
+    transform: translateX(0);
   }
 }
 
 @keyframes lineDisappear {
   from {
-    left: 0%;
+    transform: translateX(0);
   }
   to {
-    left: 100%;
+    transform: translateX(101%);
   }
 }
 /* Link Animation */
@@ -127,21 +130,17 @@ body {
   background-color: white;
   position: absolute;
   bottom: 0%;
-  left: -100%;
+  left: 0;
+  transform: translateX(-101%);
   transition: none;
 }
 
 .link-hover:hover::before {
-  animation: lineAppear 0.6s ease forwards;
-  animation-delay: 0.1s;
+  animation: lineAppear 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .link-hover:not(:hover)::before {
-  animation: lineDisappear 0.7s ease forwards;
-}
-
-.link-hover:not(:hover)::before {
-  animation: lineDisappear 0.7s ease forwards;
+  animation: lineDisappear 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* Fade In Animation */
@@ -155,15 +154,15 @@ body {
 }
 .link-hover {
   opacity: 0; 
-  animation: fadeIn 0.8s ease-in-out forwards;
-  animation-delay: 0.3s;
+  animation: fadeIn 0.4s ease-out forwards;
+  animation-delay: 0.1s;
 }
 
 /* Expanding Initials Animation */
 .expanding-initials{
   opacity: 0; 
-  animation: fadeIn 0.8s ease-in-out forwards;
-  animation-delay: 0.3s;
+  animation: fadeIn 0.4s ease-out forwards;
+  animation-delay: 0.1s;
 
 }
 .expanding-initials span {
@@ -172,11 +171,11 @@ body {
 
 .expanding-initials:hover span:nth-child(odd):not(:first-child) {
   margin-left: 2px;
-  transition-delay: 0.3s;
+  transition-delay: 0.15s;
 }
 .expanding-initials span:nth-child(even) {
   overflow: hidden;
-  transition: ease-in-out 0.7s;
+  transition: letter-spacing 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   letter-spacing: -1em;
 }
 
@@ -185,7 +184,7 @@ body {
 }
 
 .expanding-initials:hover span:nth-child(4) {
-  transition-delay: 0.3s;
+  transition-delay: 0.15s;
 }
 
 
@@ -226,14 +225,15 @@ body {
   background-color: currentColor;
   position: absolute;
   bottom: 0;
-  left: -100%;
+  left: 0;
+  transform: translateX(-101%);
   transition: none;
 }
 
 .group:hover .underline-anim::before {
-  animation: lineAppear 0.6s ease forwards;
+  animation: lineAppear 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .group:not(:hover) .underline-anim::before {
-  animation: lineDisappear 0.7s ease forwards;
+  animation: lineDisappear 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }

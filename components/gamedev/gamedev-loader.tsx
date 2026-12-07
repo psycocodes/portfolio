@@ -41,8 +41,8 @@ export default function GameDevLoader({
 
       tl.to([contentRef.current, loaderRef.current], {
         opacity: 0,
-        duration: 1.5,
-        ease: "power2.inOut",
+        duration: 0.4,
+        ease: "power2.out",
       });
 
       return () => {
